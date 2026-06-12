@@ -1,0 +1,192 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+\setstretch{1.2}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={Rapport Complet - Plateforme de Maintenance Predictive par l'IA},
+    pdfauthor={Equipe ENSAM Meknes}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Plateforme de Maintenance Predictive}
+\fancyhead[R]{Rapport Technique Complet}
+\fancyfoot[C]{\thepage}
+
+\titleformat{\chapter}[display]
+  {\bfseries\Large}
+  {\chaptername\ \thechapter}
+  {0.5em}
+  {\Huge}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\Large ENSAM Meknes \\ 4eme Annee IA \par}
+\vspace{1.5cm}
+{\Huge\bfseries Rapport Complet du Projet\\Plateforme de Maintenance Predictive par l'IA\par}
+\vspace{1.5cm}
+{\Large Analyse Detaillee du Fonctionnement, de l'Architecture et du Pipeline Complet\par}
+\vspace{2cm}
+{\large Equipe: Zbida Mohamed Amine, Essahraoui Amine\par}
+\vspace{0.5cm}
+{\large Professeur: ZAKI Smail\par}
+\vspace{2cm}
+{\large Date du rapport: 21/04/2026\par}
+\vfill
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+
+\chapter*{Resume Executif}
+\addcontentsline{toc}{chapter}{Resume Executif}
+Ce rapport presente une etude complete de la plateforme de maintenance predictive developpee avec Python, Streamlit et des modeles d'apprentissage automatique. Le projet met en oeuvre un cycle industriel numerique qui commence par la simulation de donnees de capteurs, continue par l'extraction de descripteurs statistiques, se prolonge par l'entrainement de plusieurs modeles de pronostic de duree de vie restante, puis se concretise dans une application decisionnelle avec visualisation, alertes et historisation. L'objectif principal est de transformer la maintenance reactive en maintenance anticipee en fournissant une estimation exploitable de l'etat de sante des machines et de leur RUL, c'est-a-dire la Remaining Useful Life.
+
+Le systeme fonctionne comme une chaine integree. Le module de donnees fabrique un environnement d'observation coherent avec la dynamique de degradation. Le module de modelisation compare cinq approches de regression pour la prediction de RUL. Le module de diagnostic convertit les signaux de degradation en indice de sante interpretable. Le module d'alerting applique des seuils et produit des evenements metier persistants. Enfin, le tableau de bord consolide ces composantes pour offrir une lecture immediate de l'etat du parc machine.
+
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Contexte, Objectif et Perimetre}
+Le contexte industriel traite dans ce projet est celui de l'Industrie 4.0, ou la valeur operationnelle depend de la capacite a detecter precocement les degradations et a planifier les interventions avant la panne. La plateforme realisee s'inscrit dans cette logique en proposant un environnement complet d'analyse predictive. Le perimetre couvre la simulation de capteurs, la construction d'indicateurs de degradation, la prediction de RUL, la classification de l'etat de sante, la generation de recommandations de maintenance et la visualisation des resultats dans une interface interactive.
+
+La finalite metier consiste a reduire les arrets non planifies, ameliorer la disponibilite des equipements et rationaliser les decisions de maintenance. La finalite technique consiste a livrer une architecture modulaire, executable localement, et facilement extensible vers des donnees reelles. Le projet met aussi l'accent sur la lisibilite pedagogique, ce qui le rend exploitable autant pour une demonstration academique que pour une evolution progressive vers un prototype pre-industriel.
+
+\chapter{Ce Que Contient le Projet}
+La structure du projet est organisee autour d'un noyau applicatif, de modules metier dans un dossier source, de dossiers de persistance et de scripts de lancement. Le fichier principal de l'interface est \texttt{app.py}. La configuration centralisee est definie dans \texttt{config.py}. Les composants metier sont dans \texttt{src/data\_generator.py}, \texttt{src/ml\_models.py}, \texttt{src/alerts\_manager.py} et \texttt{src/visualization.py}. Les jeux de donnees et les journaux sont ecrits dans les dossiers \texttt{data} et \texttt{logs}. Les modeles entraines et le scaler sont stockes dans le dossier \texttt{models}.
+
+Le projet contient egalement des scripts d'orchestration, notamment \texttt{START.py}, \texttt{init.py}, \texttt{LAUNCH.py} et \texttt{CHECK\_INSTALLATION.py}, qui facilitent l'initialisation, la verification de l'environnement et le demarrage de l'application. Un script de validation, \texttt{test\_system.py}, permet de verifier les imports, la generation de donnees, l'entrainement des modeles, les mecanismes d'alertes et les visualisations. Cette organisation fournit une separation claire entre logique de calcul, presentation et persistance.
+
+\chapter{Architecture Fonctionnelle et Logicielle}
+L'architecture fonctionnelle repose sur trois piliers complementaires: le diagnostic, le pronostic et la prescription. Le diagnostic transforme des descripteurs capteurs en indice de sante interpretable sur une echelle de 0 a 100. Le pronostic estime la RUL a partir de modeles de regression tabulaire. La prescription traduit l'etat de sante et la RUL en recommandations d'action, avec un niveau de priorite et un score d'urgence.
+
+L'architecture logicielle suit une logique modulaire. Le module \texttt{data\_generator} produit les signaux et les variables derivees. Le module \texttt{ml\_models} prepare les donnees, entraine les modeles, evalue les performances et sauvegarde les artefacts. Le module \texttt{alerts\_manager} gere la production d'alertes et le journal de maintenance au format JSON. Le module \texttt{visualization} encapsule les graphiques Plotly. L'interface Streamlit assemble ces composants et expose cinq vues metier, ce qui permet un parcours utilisateur progressif allant de la vue globale a l'analyse detaillee par machine.
+
+\chapter{Generation des Donnees et Construction du Jeu d'Apprentissage}
+Le flux de donnees commence dans \texttt{DataGenerator}, qui simule plusieurs machines sur plusieurs cycles. Les signaux bruts comportent la temperature, les vibrations selon les axes \texttt{x}, \texttt{y} et \texttt{z}, la pression et le courant. La logique de simulation impose une degradation progressive. La temperature et le courant tendent a augmenter avec le cycle, tandis que l'amplitude vibratoire croit de maniere non lineaire, ce qui reproduit l'intuition physique d'une fin de vie plus instable.
+
+La simulation est reproductible grace a une initialisation pseudo-aleatoire fixee par une graine. Cette propriete est utile pour la comparaison experimentale, car elle stabilise les conditions d'entrainement. Les horodatages sont egalement generes, ce qui permet de structurer des analyses temporelles dans l'interface. Le resultat brut est ensuite transforme en un dataset de features avec une fenetre glissante de cycles.
+
+L'extraction de features calcule des indicateurs statistiques sur les vibrations agrgees. Les principales variables derivees sont la RMS, la kurtosis, le peak-to-peak, la skewness, l'energie, la moyenne et l'ecart-type. La cible \texttt{RUL} est definie comme le nombre de cycles restants. Le dataset final associe ces features aux informations machine et aux moyennes de capteurs de contexte. Cette representation tabulaire est adaptee aux algorithmes de regression utilises dans la plateforme.
+
+\chapter{Modelisation IA: Entrainement, Evaluation et Selection}
+La classe \texttt{RULPredictor} constitue le coeur du pronostic. Elle realise une separation apprentissage/test avec \texttt{train\_test\_split}, applique une normalisation via \texttt{StandardScaler}, puis entraine cinq modeles: Huber Regressor, Decision Tree Regressor, MLP Regressor, Random Forest Regressor et XGBoost Regressor. Chaque modele produit des predictions sur train et test, puis des metriques de performance sont calculees et stockees.
+
+Les metriques retenues sont la MAE, la RMSE et le coefficient \(R^2\) sur les jeux d'apprentissage et de test. Cette combinaison permet d'evaluer la precision moyenne de l'erreur absolue, la sensibilite aux grandes erreurs et la capacite explicative globale du modele. Le meilleur modele est selectionne automatiquement par minimisation de la MAE sur test, ce qui favorise un comportement robuste pour la decision de maintenance.
+
+Le module sauvegarde ensuite les modeles entraines au format \texttt{.pkl} avec \texttt{joblib}, ainsi que le scaler. Cette persistance simplifie la reutilisation et garantit la coherence entre entrainement et inference. Du point de vue operationnel, cela permet de separer les phases couteuses d'entrainement des phases rapides de prediction en production.
+
+\chapter{Diagnostic de Sante et Interpretation Metier}
+Le diagnostic est implante via la classe \texttt{DiagnosticClassifier}. Le module construit une cible binaire derivee de la RUL, ou une machine est consideree saine si \(\text{RUL} > 100\), et degradee sinon. Le modele de diagnostic utilise une approche Random Forest de regression appliquee a cette cible binaire, puis convertit la sortie continue en pourcentage pour obtenir un indice de sante interpretable entre 0 et 100.
+
+L'indice de sante est ensuite borne pour respecter l'intervalle metier \([0,100]\). Cette valeur alimente a la fois les jauges visuelles et les decisions d'alerte. Le choix d'un score continu facilite la lecture operationnelle, car il permet de suivre une tendance de degradation plutot qu'une simple classe binaire. L'interface associe cet indice a des seuils semantiques, ce qui rend la decision plus intuitive pour l'utilisateur non expert en machine learning.
+
+\chapter{Pipeline Complet de Bout en Bout}
+Le pipeline complet peut etre decrit comme une sequence continue qui relie la preparation des donnees a la prise de decision. Au demarrage de l'application, la fonction de chargement centralisee genere les donnees, entraine les modeles RUL et entraine le classifieur de sante. Cette etape est cachee avec \texttt{st.cache\_resource}, ce qui evite de recalculer tant que la session n'est pas invalidee. Les objets clefs sont places dans \texttt{session\_state} pour etre reutilises par toutes les pages.
+
+Lors de l'affichage de la page d'accueil, l'application recupere pour chaque machine la derniere ligne de features, construit le vecteur d'entree et calcule la prediction de RUL via le meilleur modele selectionne. En parallele, elle estime l'indice de sante avec le module de diagnostic. Les cartes de statut sont ensuite rendues avec des couleurs conditionnelles selon des seuils combines de sante et de RUL. Cette logique assure une vue synthetique exploitable en quelques secondes.
+
+Le pipeline continue dans la page de pronostic. L'application calcule les predictions de tous les modeles pour permettre une comparaison transversale, puis trace l'historique predit contre la valeur de reference \texttt{RUL} du dataset. Cette etape donne une visibilite sur la coherence temporelle des predictions. La page calcule ensuite un score de risque et transmet les indicateurs au moteur de prescription, qui retourne une recommandation textuelle, une priorite et un score d'urgence.
+
+Le pipeline de surveillance est complete par la page monitoring, qui affiche les signaux capteurs, les indicateurs statistiques et des spectres FFT pour l'analyse frequentielle. Les seuils de vibrations, temperature et pression sont verifies pour detecter des anomalies. Les alertes et actions sont ensuite historisees dans des fichiers JSON via le module de log, ce qui ferme la boucle de tracabilite entre observation, decision et action.
+
+\chapter{Formulation Technique des Etapes Clefs}
+Sur le plan mathematique, la RMS vibratoire est calculee selon la relation
+\[
+\mathrm{RMS} = \sqrt{\frac{1}{N}\sum_{i=1}^{N} x_i^2}.
+\]
+Cette grandeur capte l'energie moyenne des oscillations et constitue un indicateur robuste de degradation mecanique.
+
+La cible de pronostic correspond a la duree de vie utile restante,
+\[
+\mathrm{RUL}(t) = \max(T_{\text{fin}} - t, 1),
+\]
+avec \(t\) le cycle courant et \(T_{\text{fin}}\) le cycle de fin de vie simule. Cette definition garantit une cible strictement positive et exploitable pour la decision.
+
+Le score d'urgence de prescription est derive de l'indice de sante selon
+\[
+\mathrm{Urgence} = \min\left(100,\max(0, 100 - \mathrm{HealthIndex})\right).
+\]
+Cette transformation assure une echelle intuitive: plus la sante diminue, plus l'urgence augmente.
+
+\chapter{Fonctionnement des Pages du Dashboard}
+La page \textit{Accueil} fournit la vue parc. Elle calcule en continu logique les statuts machine a partir des donnees et des modeles, affiche les alertes actives non resolues et propose un tableau de synthese formate. La page \textit{Monitoring} se concentre sur la lecture capteur et l'analyse vibratoire. Elle combine series temporelles et domaine frequentiel pour donner un diagnostic riche.
+
+La page \textit{IA Lab} expose les performances comparatives des cinq modeles. Elle permet de verifier la qualite predictive et d'expliquer le choix du modele recommande. La page \textit{Pronostic} detaille les estimations RUL, la trajectoire historique et la recommandation de maintenance. La page \textit{Logs} centralise enfin les evenements sous forme de tableaux filtres et de timeline, ce qui facilite l'audit et le suivi operationnel.
+
+\chapter{Alertes, Logs et Gouvernance de la Decision}
+Le moteur d'alertes gere des niveaux de severite \texttt{INFO}, \texttt{WARNING} et \texttt{CRITICAL}. Les regles de declenchement exploitent a la fois des seuils de sante et des seuils capteurs. Chaque alerte est horodatee et conservee avec son contexte dans \texttt{logs/alerts.json}. Les actions de maintenance sont enregistrees dans \texttt{logs/maintenance.json} avec identifiant machine, type d'action, statut et priorite.
+
+Le moteur de prescription transforme les indicateurs techniques en langage d'action metier. Lorsque l'etat est critique ou que la RUL est tres courte, la recommandation devient immediate avec priorite critique. Lorsque la degradation est intermediaire, le systeme propose une maintenance planifiee. Lorsque la machine est saine, le systeme maintient un regime de surveillance normale. Ce couplage entre IA et regles explicites facilite la confiance utilisateur.
+
+\chapter{Cycle de Demarrage et d'Execution}
+Le script \texttt{START.py} joue le role de point d'entree simplifie. Il verifie la disponibilite de Streamlit, controle la presence minimale des donnees et modeles, puis declenche \texttt{init.py} si le systeme est en premiere execution. Le script \texttt{init.py} cree les dossiers necessaires, genere les donnees, entraine les modeles et peut lancer l'application automatiquement. Le script \texttt{LAUNCH.py} propose une variante de demarrage orientee verification de structure et tentative d'installation des dependances.
+
+Cette multiplicite de scripts facilite la robustesse pedagogique, car plusieurs chemins de lancement sont possibles selon le contexte utilisateur. Dans une logique de production, une consolidation vers un seul point d'entree serait cependant recommandee afin de reduire la complexite operationnelle et le risque d'incoherence de comportement.
+
+\chapter{Validation, Fiabilite et Limites Actuelles}
+Le fichier \texttt{test\_system.py} execute une batterie de verifications techniques couvrant les imports, la generation de donnees, l'entrainement des modeles, le mecanisme d'alertes et les visualisations. Cette base offre un premier niveau de confiance. Toutefois, le cadre de test reste scriptuel et gagnerait en robustesse avec une integration \texttt{pytest}, des jeux de tests parametrables et une execution continue.
+
+Une limite importante est liee a la nature simulee des donnees. Le systeme est pedagogiquement solide, mais il ne remplace pas une calibration sur donnees industrielles reelles avec derive capteur, bruit de terrain et evenements de maintenance historiques. Une autre limite concerne le schema de classification de sante qui utilise un regresseur pour une cible binaire. Une evolution vers un classifieur dedie et une calibration de probabilites pourrait renforcer l'interpretabilite decisionnelle.
+
+\chapter{Perspectives d'Evolution}
+Une trajectoire d'evolution naturelle consiste a separer plus strictement la phase d'entrainement et la phase d'inference pour accelerer le demarrage de l'application. Une autre progression consiste a introduire des validations temporelles et des strategies de backtesting, ce qui est essentiel pour les scenarios de maintenance ou le temps est une variable critique. Le projet pourrait egalement integrer un connecteur de donnees temps reel pour remplacer la simulation par des flux capteurs reels.
+
+Sur le plan logiciel, une modularisation plus fine de \texttt{app.py} en composants de pages et services renforcerait la maintenabilite. Sur le plan MLOps, un versioning explicite des modeles, des datasets et des metriques permettrait un suivi de performance sur la duree. Sur le plan metier, l'ajout d'indicateurs de cout d'intervention et de cout de panne permettrait de passer d'une logique technique a une optimisation economique de la maintenance.
+
+\chapter{Conclusion Generale}
+La plateforme realisee constitue un systeme coherent de maintenance predictive, capable de couvrir l'ensemble de la chaine de valeur depuis la generation de donnees jusqu'a la recommandation operationnelle. Son principal atout est l'integration de modules complementaires dans une interface unique et pedagogique. Le projet demontre qu'une architecture simple, bien structuree et correctement instrumentee peut deja produire une aide a la decision pertinente.
+
+La valeur technique du projet reside dans la combinaison de modeles compares, dans l'usage de metriques explicites et dans la tracabilite des alertes et actions. Sa valeur metier reside dans la capacite a rendre visible l'etat de sante d'un parc machine et a transformer des signaux complexes en decisions comprhensibles. Avec une ouverture vers des donnees reelles et un renforcement des pratiques de validation, cette base peut evoluer vers une solution de reference pour des cas d'usage industriels concrets.
+
+\appendix
+\chapter{Trace Textuelle du Pipeline}
+Le pipeline peut etre resume textuellement comme suit. Le systeme initialise son environnement et ses dossiers de travail, puis genere des signaux capteurs synthetiques pour plusieurs machines et plusieurs cycles. Les signaux sont transformes en descripteurs statistiques, puis associes a une cible RUL. Le moteur d'apprentissage separe les donnees, normalise les variables, entraine cinq modeles et compare les metriques obtenues. Le meilleur modele est retenu pour la prediction principale et les artefacts sont sauvegardes. Le moteur de diagnostic apprend a produire un indice de sante. L'application Streamlit charge ces ressources en memoire de session, affiche une vue globale, permet l'exploration detaillee des signaux, produit des predictions RUL et calcule une recommandation de maintenance. Les alertes et les actions sont historisees en JSON, puis restituees via tableaux et timeline pour assurer la gouvernance de la decision.
+
+\chapter{Fichiers Principaux et Role Technique}
+\begin{longtable}{p{0.32\textwidth}p{0.62\textwidth}}
+\toprule
+\textbf{Fichier} & \textbf{Role} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Fichier} & \textbf{Role} \\
+\midrule
+\endhead
+\texttt{app.py} & Application Streamlit principale. Orchestration des pages, calcul des indicateurs, affichage, interaction utilisateur. \\
+\texttt{config.py} & Parametrage global des chemins, seuils, colonnes et informations d'environnement. \\
+\texttt{src/data\_generator.py} & Simulation capteurs, extraction de features et construction des datasets bruts et agreges. \\
+\texttt{src/ml\_models.py} & Preparation des donnees, entrainement de cinq modeles RUL, evaluation, selection et sauvegarde des modeles. \\
+\texttt{src/alerts\_manager.py} & Gestion des alertes, verification des seuils, journalisation des actions de maintenance et moteur de prescription. \\
+\texttt{src/visualization.py} & Fonctions de visualisation Plotly pour series temporelles, FFT, jauges, comparaison de modeles et timeline. \\
+\texttt{START.py} & Demarrage simplifie de l'application avec verification de prerequis. \\
+\texttt{init.py} & Initialisation complete du projet: generation des donnees, entrainement des modeles, preparation du contexte d'execution. \\
+\texttt{LAUNCH.py} & Variante de lancement avec verification de structure et tentative de resolution des dependances. \\
+\texttt{test\_system.py} & Script de validation technique couvrant les fonctions critiques du systeme. \\
+\bottomrule
+\end{longtable}
+
+\end{document}

@@ -1,0 +1,705 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+
+% ── Theme ──────────────────────────────────────────────────────────────────
+\usetheme{Madrid}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{colortbl}
+
+% ── Custom colours ──────────────────────────────────────────────────────────
+\definecolor{axiomOrange}{HTML}{F97316}
+\definecolor{axiomDark}{HTML}{0D1117}
+\definecolor{axiomGray}{HTML}{8B949E}
+\definecolor{axiomGreen}{HTML}{10B981}
+\definecolor{axiomYellow}{HTML}{FBBF24}
+\definecolor{axiomBorder}{HTML}{21262D}
+
+% ── Beamer colours ──────────────────────────────────────────────────────────
+\setbeamercolor{palette primary}{bg=axiomDark, fg=axiomOrange}
+\setbeamercolor{palette secondary}{bg=axiomDark, fg=white}
+\setbeamercolor{palette tertiary}{bg=axiomDark, fg=white}
+\setbeamercolor{palette quaternary}{bg=axiomOrange, fg=axiomDark}
+\setbeamercolor{structure}{fg=axiomOrange}
+\setbeamercolor{background canvas}{bg=axiomDark}
+\setbeamercolor{normal text}{fg=white, bg=axiomDark}
+\setbeamercolor{frametitle}{bg=axiomDark, fg=axiomOrange}
+\setbeamercolor{title}{fg=axiomOrange}
+\setbeamercolor{subtitle}{fg=axiomGray}
+\setbeamercolor{author}{fg=white}
+\setbeamercolor{institute}{fg=axiomGray}
+\setbeamercolor{date}{fg=axiomGray}
+\setbeamercolor{block title}{bg=axiomOrange!20, fg=axiomOrange}
+\setbeamercolor{block body}{bg=axiomBorder!40, fg=white}
+\setbeamercolor{alerted text}{fg=axiomOrange}
+\setbeamercolor{itemize item}{fg=axiomOrange}
+\setbeamercolor{itemize subitem}{fg=axiomGray}
+\setbeamercolor{enumerate item}{fg=axiomOrange}
+\setbeamercolor{footline}{bg=axiomDark, fg=axiomGray}
+
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{title}{series=\bfseries, size=\Huge}
+\setbeamertemplate{navigation symbols}{}
+
+% ── Footer ──────────────────────────────────────────────────────────────────
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+    \begin{beamercolorbox}[wd=.40\paperwidth,ht=2.5ex,dp=1ex,left,leftskip=4pt]{footline}%
+      \footnotesize\textcolor{axiomOrange}{AXIOM}\textcolor{axiomGray}{ -- Maintenance Pr\'edictive}
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.30\paperwidth,ht=2.5ex,dp=1ex,center]{footline}%
+      \footnotesize\textcolor{axiomGray}{Zbida M.A. \& Essahraoui A.}
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.30\paperwidth,ht=2.5ex,dp=1ex,right,rightskip=4pt]{footline}%
+      \footnotesize\textcolor{axiomGray}{\insertframenumber{} / \inserttotalframenumber}
+    \end{beamercolorbox}}%
+}
+
+% ── Helpers ──────────────────────────────────────────────────────────────────
+\newcommand{\orange}[1]{\textcolor{axiomOrange}{#1}}
+\newcommand{\gray}[1]{\textcolor{axiomGray}{#1}}
+\newcommand{\green}[1]{\textcolor{axiomGreen}{#1}}
+\newcommand{\kw}[1]{\texttt{\color{axiomOrange}#1}}
+
+% ── Meta ─────────────────────────────────────────────────────────────────────
+\title{\orange{AXIOM}}
+\subtitle{Plateforme de Maintenance Pr\'edictive par Intelligence Artificielle}
+\author{Zbida Mohamed Amine \quad|\quad Essahraoui Amine}
+\institute{ENSAM Mekn\`es~-- 4\`eme Ann\'ee IA \quad|\quad Pr.\ ZAKI Smail}
+\date{2026}
+
+% =============================================================================
+\begin{document}
+% =============================================================================
+
+% ── SLIDE 1 — TITRE ──────────────────────────────────────────────────────────
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ── SLIDE 2 — CONTEXTE & OBJECTIFS ──────────────────────────────────────────
+\begin{frame}{Contexte \& Objectifs}
+  \begin{columns}
+    \column{0.5\textwidth}
+      \begin{block}{Probl\`eme}
+        \begin{itemize}
+          \item Pannes impr\'evues $\rightarrow$ pertes de production
+          \item Maintenance corrective co\^uteuse
+          \item Absence d'indicateurs pr\'edictifs
+        \end{itemize}
+      \end{block}
+    \column{0.5\textwidth}
+      \begin{block}{Objectifs}
+        \begin{enumerate}
+          \item[\orange{1.}] \textbf{Diagnostic} -- \'etat de sant\'e temps r\'eel
+          \item[\orange{2.}] \textbf{Pronostic} -- estimation de la \orange{RUL}
+          \item[\orange{3.}] \textbf{Prescription} -- actions de maintenance
+        \end{enumerate}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ── SLIDE 3 — ARCHITECTURE ──────────────────────────────────────────────────
+\begin{frame}{Architecture de la Solution}
+  \centering
+  \begin{tikzpicture}[node distance=0.9cm, font=\small,
+    box/.style={draw=axiomOrange, fill=axiomBorder, rounded corners=3pt,
+                minimum width=3.2cm, minimum height=0.65cm, align=center, text=white}]
+    \node[box] (a) {Capteurs \gray{\tiny(Temp / Vib / Press / I)}};
+    \node[box] (b) [below of=a] {G\'en\'erateur de Donn\'ees \gray{\tiny 10 machines $\times$ 1\,000 cycles}};
+    \node[box] (c) [below of=b] {Feature Extraction \gray{\tiny RMS, Kurtosis, FFT\ldots}};
+    \node[box] (d) [below of=c] {Mod\`eles ML \gray{\tiny HuberReg / DT / MLP / RF / XGBoost}};
+    \node[box] (e) [below of=d] {Dashboard \orange{AXIOM} \gray{\tiny Streamlit -- 9 pages}};
+    \draw[->, axiomOrange, thick] (a)--(b); \draw[->, axiomOrange, thick] (b)--(c);
+    \draw[->, axiomOrange, thick] (c)--(d); \draw[->, axiomOrange, thick] (d)--(e);
+  \end{tikzpicture}
+\end{frame}
+
+% ── SLIDE 4 — DONNÉES ────────────────────────────────────────────────────────
+\begin{frame}{Donn\'ees \& Feature Engineering}
+  \begin{columns}
+    \column{0.48\textwidth}
+      \begin{block}{Dataset simul\'e}
+        \begin{itemize}
+          \item \orange{10 machines} $\times$ \orange{1\,000 cycles}
+          \item 4 profils de d\'egradation distincts
+          \item Anomalies al\'eatoires (1\,\%)
+          \item 6 canaux capteurs
+        \end{itemize}
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{block}{Features extraites \gray{\small(fen\^etre 10 cycles)}}
+        \small
+        RMS $\cdot$ Kurtosis $\cdot$ Peak-to-Peak\\
+        Skewness $\cdot$ Energy $\cdot$ Mean $\cdot$ Std\\[4pt]
+        + Temp moy $\cdot$ Pression $\cdot$ Courant\\[4pt]
+        \gray{$\Rightarrow$ 990 vecteurs $\times$ 10 features + RUL}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ── SLIDE 5 — MODÈLES ────────────────────────────────────────────────────────
+\begin{frame}{5 Algorithmes de R\'egression RUL}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{>{\color{axiomOrange}\bfseries}l
+                  >{\color{white}}l
+                  >{\color{axiomGray}\footnotesize}l}
+    \toprule
+    \color{axiomOrange}Mod\`ele & \color{white}Type & \color{axiomGray}Atout \\
+    \midrule
+    Huber Regressor & Baseline lin\'eaire    & Stable en g\'en\'eralisation \\
+    Decision Tree   & Arbre de d\'ecision    & Interpr\'etable (surapprentissage) \\
+    \rowcolor{axiomOrange!15}
+    MLP             & R\'eseau de neurones   & \green{Meilleur test MAE \& R$^2$} \\
+    Random Forest   & Ensemble 200 arbres    & Robuste, bonne g\'en\'eralisation \\
+    XGBoost         & Boosting 300 est.      & Meilleur train, surapprentissage \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ── SLIDE 6 — TRAINING LAB ───────────────────────────────────────────────────
+\begin{frame}{Training Lab -- Entra\^inement Interactif}
+  \begin{columns}
+    \column{0.55\textwidth}
+      \begin{itemize}
+        \item \orange{S\'election individuelle} ou \orange{tous en 1 clic}
+        \item Param\'etrage : split validation, random seed
+        \item Progression en temps r\'eel + m\'etriques live
+        \item R\'einitialisation des mod\`eles \`a la demande
+        \item R\'esultats sync dans \textit{Model Arena}
+      \end{itemize}
+    \column{0.42\textwidth}
+      \begin{block}{M\'etriques}
+        MAE $\cdot$ RMSE $\cdot$ R$^2$\\
+        (Train \& Test s\'epar\'es)
+      \end{block}
+      \vspace{6pt}
+      \begin{block}{Options}
+        Split 10--40\,\% $\cdot$ Seed\\
+        Highlight meilleur mod\`ele
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ── SLIDE 7 — DASHBOARD ──────────────────────────────────────────────────────
+\begin{frame}{Dashboard AXIOM -- 9 Pages}
+  \begin{columns}
+    \column{0.48\textwidth}
+      \begin{itemize}
+        \item \orange{Dashboard} -- \'etat flotte, tuiles m\'eca.
+        \item \orange{Signal Lab} -- flux capteurs \& FFT
+        \item \orange{Model Arena} -- benchmark algorithmes
+        \item \orange{Training Lab} -- entra\^inement interactif
+        \item \orange{Prognosis Engine} -- RUL \& Health Index
+      \end{itemize}
+    \column{0.48\textwidth}
+      \begin{itemize}
+        \item \orange{Command Center} -- KPIs globaux
+        \item \orange{Fault Diagnostics} -- d\'etection d\'efauts
+        \item \orange{AI Oracle} -- assistant conversationnel
+        \item \orange{Event Log} -- logs \& import CSV
+      \end{itemize}
+  \end{columns}
+  \vspace{8pt}
+  \gray{\small Th\`eme dark HUD $\cdot$ Navigation sidebar boutons $\cdot$
+  Alertes automatiques INFO/WARNING/CRITICAL}
+\end{frame}
+
+% ── SLIDE 8 — RÉSULTATS ──────────────────────────────────────────────────────
+\begin{frame}{R\'esultats r\'eels -- Dataset 10 machines}
+  \renewcommand{\arraystretch}{1.35}
+  \small
+  \begin{tabular}{>{\color{axiomOrange}\bfseries}l
+                  >{\color{white}\centering}p{1.5cm}
+                  >{\color{white}\centering}p{1.5cm}
+                  >{\color{white}\centering}p{1.5cm}
+                  >{\color{white}\centering}p{1.5cm}
+                  >{\color{white}\centering}p{1.1cm}
+                  >{\color{white}\centering\arraybackslash}p{1.1cm}}
+    \toprule
+    \color{axiomOrange}Mod\`ele &
+    \color{axiomGray}MAE$_{train}$ & \color{axiomGray}MAE$_{test}$ &
+    \color{axiomGray}RMSE$_{train}$ & \color{axiomGray}RMSE$_{test}$ &
+    \color{axiomGray}R$^2_{train}$ & \color{axiomGray}R$^2_{test}$ \\
+    \midrule
+    Huber Reg.      & 115.3 & 119.0 & 144.9 & 145.8 & 0.746 & 0.728 \\
+    Decision Tree   & 39.9  & 168.5 & 56.0  & 212.7 & 0.962 & 0.420 \\
+    \rowcolor{axiomOrange!15}
+    MLP             & 110.2 & \green{113.4} & 139.2 & \green{140.3} & 0.765 & \green{0.748} \\
+    Random Forest   & 55.3  & 122.8 & 72.7  & 150.6 & 0.936 & 0.709 \\
+    XGBoost         & \textbf{7.6}   & 127.8 & \textbf{10.1}  & 158.3 & \textbf{0.999} & 0.679 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{4pt}\\
+  \gray{\footnotesize $\triangleright$ MLP: meilleure g\'en\'eralisation (MAE$_{test}$=113, R$^2$=0.748)}\\
+  \gray{\footnotesize $\triangleright$ XGBoost: surapprentissage fort (R$^2_{train}$=0.999 $\to$ R$^2_{test}$=0.679)}\\
+  \gray{\footnotesize $\triangleright$ Decision Tree: surapprentissage s\'ev\`ere (MAE$_{test}$=168)}
+\end{frame}
+
+% ── SLIDE 9 — BILAN ──────────────────────────────────────────────────────────
+\begin{frame}{Bilan \& Perspectives}
+  \begin{columns}
+    \column{0.48\textwidth}
+      \begin{block}{\green{R\'ealis\'e}}
+        \small
+        $\checkmark$ 5 mod\`eles ML compar\'es\\
+        $\checkmark$ Dashboard 9 pages fonctionnel\\
+        $\checkmark$ Entra\^inement interactif\\
+        $\checkmark$ Import CSV \& r\'e-entra\^inement\\
+        $\checkmark$ Alertes automatiques\\
+        $\checkmark$ Assistant IA int\'egr\'e
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{block}{\orange{Perspectives}}
+        \small
+        $\triangleright$ LSTM sur donn\'ees r\'eelles\\
+        $\triangleright$ Connexion capteurs IoT live\\
+        $\triangleright$ API REST / int\'egration SCADA\\
+        $\triangleright$ Application mobile compagnon\\
+        $\triangleright$ Explicabilit\'e SHAP
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ── SLIDE 10 — DEMO ──────────────────────────────────────────────────────────
+\begin{frame}[plain]
+  \begin{center}
+    \vspace{0.5cm}
+    {\color{axiomOrange}\rule{\textwidth}{1.5pt}}\\[18pt]
+    {\Huge\bfseries\color{axiomOrange} D\,E\,M\,O}\\[12pt]
+    {\large\color{white}D\'emonstration live de la plateforme \orange{AXIOM}}\\[8pt]
+    {\color{axiomGray}\small
+      Dashboard $\cdot$ Signal Lab $\cdot$ Training Lab $\cdot$
+      Prognosis Engine $\cdot$ AI Oracle}\\[22pt]
+    \begin{tikzpicture}
+      \node[draw=axiomOrange, fill=axiomOrange!10, rounded corners=6pt,
+            minimum width=5.5cm, minimum height=1.1cm,
+            font=\large\bfseries, text=axiomOrange]{%
+        \texttt{http://localhost:8501}};
+    \end{tikzpicture}\\[18pt]
+    {\color{axiomOrange}\rule{\textwidth}{1.5pt}}
+  \end{center}
+\end{frame}
+
+\end{document}────────────
+\usetheme{Madrid}
+\usecolortheme{default}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{fontawesome5}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{colortbl}
+
+% ── Custom colours ──────────────────────────────────────────────────────────
+\definecolor{axiomOrange}{HTML}{F97316}
+\definecolor{axiomDark}{HTML}{0D1117}
+\definecolor{axiomGray}{HTML}{8B949E}
+\definecolor{axiomGreen}{HTML}{10B981}
+\definecolor{axiomRed}{HTML}{EF4444}
+\definecolor{axiomYellow}{HTML}{FBBF24}
+\definecolor{axiomBorder}{HTML}{21262D}
+
+% ── Beamer colour override ──────────────────────────────────────────────────
+\setbeamercolor{palette primary}{bg=axiomDark, fg=axiomOrange}
+\setbeamercolor{palette secondary}{bg=axiomDark, fg=white}
+\setbeamercolor{palette tertiary}{bg=axiomDark, fg=white}
+\setbeamercolor{palette quaternary}{bg=axiomOrange, fg=axiomDark}
+\setbeamercolor{structure}{fg=axiomOrange}
+\setbeamercolor{section in toc}{fg=axiomOrange}
+\setbeamercolor{background canvas}{bg=axiomDark}
+\setbeamercolor{normal text}{fg=white, bg=axiomDark}
+\setbeamercolor{frametitle}{bg=axiomDark, fg=axiomOrange}
+\setbeamercolor{title}{fg=axiomOrange}
+\setbeamercolor{subtitle}{fg=axiomGray}
+\setbeamercolor{author}{fg=white}
+\setbeamercolor{institute}{fg=axiomGray}
+\setbeamercolor{date}{fg=axiomGray}
+\setbeamercolor{block title}{bg=axiomOrange!20, fg=axiomOrange}
+\setbeamercolor{block body}{bg=axiomBorder!40, fg=white}
+\setbeamercolor{alerted text}{fg=axiomOrange}
+\setbeamercolor{itemize item}{fg=axiomOrange}
+\setbeamercolor{itemize subitem}{fg=axiomGray}
+\setbeamercolor{enumerate item}{fg=axiomOrange}
+\setbeamercolor{footline}{bg=axiomDark, fg=axiomGray}
+
+\setbeamerfont{frametitle}{series=\bfseries, size=\large}
+\setbeamerfont{title}{series=\bfseries, size=\Huge}
+
+% Remove nav symbols
+\setbeamertemplate{navigation symbols}{}
+
+% ── Footer ──────────────────────────────────────────────────────────────────
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.5ex,dp=1ex,left,leftskip=4pt]{footline}%
+      \footnotesize \textcolor{axiomOrange}{AXIOM} \textcolor{axiomGray}{-- Maintenance Pr\'edictive}
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.34\paperwidth,ht=2.5ex,dp=1ex,center]{footline}%
+      \footnotesize\textcolor{axiomGray}{Zbida Mohamed Amine \& Essahraoui Amine}
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.33\paperwidth,ht=2.5ex,dp=1ex,right,rightskip=4pt]{footline}%
+      \footnotesize\textcolor{axiomGray}{\insertframenumber{} / \inserttotalframenumber}
+    \end{beamercolorbox}}%
+}
+
+% ── Section title pages ──────────────────────────────────────────────────────
+\AtBeginSection[]{
+  \begin{frame}
+    \begin{center}
+      \vspace{1.5cm}
+      {\color{axiomOrange}\rule{6cm}{2pt}}\\[10pt]
+      {\huge\bfseries\color{white}\insertsectionhead}\\[8pt]
+      {\color{axiomOrange}\rule{6cm}{2pt}}
+    \end{center}
+  \end{frame}
+}
+
+% ── Helpers ──────────────────────────────────────────────────────────────────
+\newcommand{\orange}[1]{\textcolor{axiomOrange}{#1}}
+\newcommand{\gray}[1]{\textcolor{axiomGray}{#1}}
+\newcommand{\green}[1]{\textcolor{axiomGreen}{#1}}
+\newcommand{\kw}[1]{\texttt{\color{axiomOrange}#1}}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\title{\orange{AXIOM}}
+\subtitle{Adaptive eXpert Intelligence for Operations \& Maintenance\\[4pt]
+          \gray{\small Plateforme de Maintenance Pr\'edictive par l'Intelligence Artificielle}}
+\author{Zbida Mohamed Amine \quad|\quad Essahraoui Amine}
+\institute{ENSAM Mekn\`es -- 4\`eme Ann\'ee IA \quad|\quad Pr.\ ZAKI Smail}
+\date{2026}
+
+% =============================================================================
+\begin{document}
+% =============================================================================
+
+% ── TITLE SLIDE ──────────────────────────────────────────────────────────────
+\begin{frame}[plain]
+  \titlepage
+  \begin{tikzpicture}[overlay, remember picture]
+    \node[at=(current page.south east), anchor=south east, xshift=-10pt, yshift=8pt]{%
+      \textcolor{axiomOrange!30}{\Huge$\hexagon$}};
+  \end{tikzpicture}
+\end{frame}
+
+% ── PLAN ─────────────────────────────────────────────────────────────────────
+\begin{frame}{Plan de la pr\'esentation}
+  \tableofcontents
+\end{frame}
+
+% =============================================================================
+\section{Contexte \& Probl\'ematique}
+% =============================================================================
+
+\begin{frame}{Contexte industriel}
+  \begin{columns}
+    \column{0.55\textwidth}
+      \begin{block}{Probl\`eme}
+        \begin{itemize}
+          \item Pannes impr\'evues $\Rightarrow$ \orange{pertes de production}
+          \item Maintenance corrective co\^uteuse et r\'eactive
+          \item Absence d'indicateurs pr\'edictifs en temps r\'eel
+        \end{itemize}
+      \end{block}
+      \vspace{8pt}
+      \begin{block}{Opportunit\'e}
+        \begin{itemize}
+          \item Capteurs omnipr\'esents (Industrie~4.0)
+          \item Algorithmes de Machine Learning matures
+          \item Visualisation en temps r\'eel via Streamlit
+        \end{itemize}
+      \end{block}
+    \column{0.40\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \draw[axiomOrange, thick, ->] (0,0) -- (0,3.5) node[above]{\small RUL};
+        \draw[axiomOrange, thick, ->] (0,0) -- (3.5,0) node[right]{\small Temps};
+        \draw[axiomGreen,  very thick] (0,3) .. controls (1.5,2.8) and (2,1.5) .. (3,0.2);
+        \draw[axiomRed, dashed] (0,0.8) -- (3.5,0.8) node[right]{\tiny Seuil};
+        \node[axiomGray, font=\tiny] at (1.5,-0.4) {D\'egradation progressive};
+      \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Objectifs du projet}
+  \begin{enumerate}
+    \item[\orange{1.}] \textbf{Diagnostic} -- Identifier l'\'etat de sant\'e en temps r\'eel\\
+      \gray{\small Sain vs D\'efaillant via classification}
+    \vspace{8pt}
+    \item[\orange{2.}] \textbf{Pronostic} -- Estimer la \orange{RUL} (Remaining Useful Life)\\
+      \gray{\small R\'egression multi-mod\`eles + intervalle de confiance}
+    \vspace{8pt}
+    \item[\orange{3.}] \textbf{Prescription} -- Recommander des actions de maintenance\\
+      \gray{\small Assistant IA + syst\`eme d'alertes automatiques}
+  \end{enumerate}
+\end{frame}
+
+% =============================================================================
+\section{Architecture de la Solution}
+% =============================================================================
+
+\begin{frame}{Architecture g\'en\'erale}
+  \centering
+  \begin{tikzpicture}[node distance=1.1cm, font=\small,
+    box/.style={draw=axiomOrange, fill=axiomDark, rounded corners=3pt,
+                minimum width=2.8cm, minimum height=0.7cm, align=center, text=white}]
+    \node[box] (cap)  {Capteurs\\{\tiny Temp / Vib / Press / I}};
+    \node[box] (gen)  [below of=cap]  {Data Generator\\{\tiny Simulation CMAPSS}};
+    \node[box] (feat) [below of=gen]  {Feature Extraction\\{\tiny RMS, Kurtosis, FFT\ldots}};
+    \node[box] (ml)   [below of=feat] {Mod\`eles ML\\{\tiny HuberReg / DT / MLP / RF / XGB}};
+    \node[box] (dash) [below of=ml]   {Dashboard AXIOM\\{\tiny Streamlit -- 8 pages}};
+    \draw[->, axiomOrange] (cap) -- (gen);
+    \draw[->, axiomOrange] (gen) -- (feat);
+    \draw[->, axiomOrange] (feat) -- (ml);
+    \draw[->, axiomOrange] (ml) -- (dash);
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Stack technologique}
+  \begin{columns}
+    \column{0.48\textwidth}
+      \begin{block}{Backend / IA}
+        \begin{itemize}
+          \item \kw{Python 3.x}
+          \item \kw{scikit-learn} -- mod\`eles ML
+          \item \kw{XGBoost} -- boosting
+          \item \kw{NumPy / Pandas} -- calcul
+          \item \kw{joblib} -- s\'erialisation
+        \end{itemize}
+      \end{block}
+    \column{0.48\textwidth}
+      \begin{block}{Frontend / Visualisation}
+        \begin{itemize}
+          \item \kw{Streamlit} -- dashboard web
+          \item \kw{Plotly} -- graphiques interactifs
+          \item CSS dark theme personnalis\'e
+          \item Navigation multi-pages
+        \end{itemize}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+\section{Donn\'ees \& Feature Engineering}
+% =============================================================================
+
+\begin{frame}{G\'en\'eration des donn\'ees}
+  \begin{block}{Simulation inspir\'ee NASA CMAPSS}
+    \begin{itemize}
+      \item \orange{10 machines} $\times$ \orange{1\,000 cycles} = 10\,000 enregistrements bruts
+      \item 4 profils machines : standard, haute temp., l\'eger, lourd
+      \item 6 capteurs : temp\'erature, $v_x$, $v_y$, $v_z$, pression, courant
+      \item D\'egradation progressive + \orange{anomalies al\'eatoires} (1\,\%)
+    \end{itemize}
+  \end{block}
+  \vspace{8pt}
+  \begin{block}{Feature Extraction (fen\^etre 10 cycles)}
+    \begin{tabular}{llll}
+      \orange{RMS} & \orange{Kurtosis} & \orange{Peak-to-Peak} & \orange{Skewness} \\
+      \orange{Energy} & \orange{Mean} & \orange{Std} & \\
+      + temp\'erature moy & + pression moy & + courant moy & \\
+    \end{tabular}
+    \\[4pt]\gray{\small $\Rightarrow$ 990 vecteurs features $\times$ 10 dimensions + cible RUL}
+  \end{block}
+\end{frame}
+
+% =============================================================================
+\section{Mod\`eles d'Intelligence Artificielle}
+% =============================================================================
+
+\begin{frame}{Les 5 algorithmes de r\'egression RUL}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{>{\color{axiomOrange}\bfseries}l >{\color{white}}l >{\color{axiomGray}\footnotesize}l}
+    \toprule
+    \color{axiomOrange}Mod\`ele & \color{white}Type & \color{axiomGray}Points forts \\
+    \midrule
+    Huber Regressor & Baseline lin\'eaire & Rapide, robuste outliers \\
+    Decision Tree   & Arbre de d\'ecision & Interpr\'etable, segmentation \\
+    MLP             & R\'eseau de neurones & Flexible, relations complexes \\
+    Random Forest   & Ensemble 200 arbres & Robuste, haute performance \\
+    XGBoost         & Boosting 300 est. & \green{Champion -- meilleure MAE} \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Training Lab -- Entra\^inement interactif}
+  \begin{columns}
+    \column{0.55\textwidth}
+      \begin{itemize}
+        \item S\'election individuelle ou \orange{entra\^inement global} en 1 clic
+        \item Param\'etrage : split validation, random seed
+        \item Progression en temps r\'eel avec m\'etriques
+        \item R\'einitialisation des mod\`eles \`a la demande
+        \item R\'esultats imm\'ediatement visibles dans \textit{Model Arena}
+      \end{itemize}
+    \column{0.40\textwidth}
+      \begin{block}{M\'etriques}
+        \begin{itemize}
+          \item \orange{MAE} -- erreur absolue moyenne
+          \item \orange{RMSE} -- erreur quadratique
+          \item \orange{R$^2$} -- coefficient de d\'etermination
+          \item Train \& Test s\'epar\'es
+        \end{itemize}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+\section{Dashboard AXIOM}
+% =============================================================================
+
+\begin{frame}{Pages du dashboard}
+  \begin{columns}
+    \column{0.48\textwidth}
+      \begin{itemize}
+        \item \orange{Dashboard} -- \'etat flotte temps r\'eel
+        \item \orange{Signal Lab} -- capteurs \& spectre FFT
+        \item \orange{Model Arena} -- benchmark algorithmes
+        \item \orange{Training Lab} -- s\'election \& entra\^inement
+        \item \orange{Prognosis Engine} -- RUL \& Health Index
+      \end{itemize}
+    \column{0.48\textwidth}
+      \begin{itemize}
+        \item \orange{Command Center} -- KPIs globaux
+        \item \orange{Fault Diagnostics} -- d\'etection d\'efauts
+        \item \orange{AI Oracle} -- assistant conversationnel
+        \item \orange{Event Log} -- historique + import donn\'ees
+      \end{itemize}
+  \end{columns}
+  \vspace{10pt}
+  \begin{block}{Fonctionnalit\'es cl\'es}
+    Th\`eme sombre industriel \textbf{HUD} $\cdot$
+    Navigation boutons sidebar $\cdot$
+    Import CSV \& ré-entraînement $\cdot$
+    Alertes automatiques
+  \end{block}
+\end{frame}
+
+\begin{frame}{Health Index \& Alertes}
+  \begin{columns}
+    \column{0.5\textwidth}
+      \begin{block}{Health Index}
+        \begin{itemize}
+          \item Score 0--100\,\% par machine
+          \item \green{$>70\,\%$} : Nominal
+          \item \textcolor{axiomYellow}{40--70\,\%} : D\'egrad\'e
+          \item \orange{$<40\,\%$} : Critique
+        \end{itemize}
+      \end{block}
+    \column{0.5\textwidth}
+      \begin{block}{Syst\`eme d'alertes}
+        \begin{itemize}
+          \item INFO / WARNING / CRITICAL
+          \item D\'eclenchement automatique
+          \item Timeline interactive
+          \item Filtres machine \& s\'ev\'erit\'e
+        \end{itemize}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+\section{R\'esultats \& Performances}
+% =============================================================================
+
+\begin{frame}{Performances typ. sur dataset 10 machines}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{>{\color{axiomOrange}\bfseries}l
+                  >{\color{white}\centering}p{2cm}
+                  >{\color{white}\centering}p{2cm}
+                  >{\color{white}\centering\arraybackslash}p{2cm}}
+    \toprule
+    \color{axiomOrange}Mod\`ele &
+    \color{axiomGray}MAE Test &
+    \color{axiomGray}RMSE Test &
+    \color{axiomGray}R$^2$ Test \\
+    \midrule
+    Huber Regressor & $\sim$135 & $\sim$165 & $\sim$0.72 \\
+    Decision Tree   & $\sim$30  & $\sim$48  & $\sim$0.97 \\
+    MLP             & $\sim$55  & $\sim$80  & $\sim$0.93 \\
+    Random Forest   & $\sim$20  & $\sim$33  & $\sim$0.98 \\
+    \rowcolor{axiomOrange!15}
+    XGBoost         & \green{$\sim$18}  & \green{$\sim$29}  & \green{$\sim$0.99} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{6pt}\\
+  \gray{\small Les valeurs d\'ependent du split et du seed -- \'evaluer sur vos donn\'ees r\'eelles.}
+\end{frame}
+
+\begin{frame}{Fonctionnalit\'e d'ingestion de donn\'ees}
+  \begin{block}{Import \& Re-training (Event Log $\to$ Import Donn\'ees)}
+    \begin{enumerate}
+      \item D\'eposer \kw{raw\_sensor\_data.csv} + \kw{features\_data.csv}
+      \item Validation automatique des colonnes requises
+      \item Fusion avec le dataset existant
+      \item \orange{R\'e-entra\^inement automatique} de tous les mod\`eles
+      \item Mise \`a jour instantan\'ee du dashboard
+    \end{enumerate}
+  \end{block}
+  \vspace{6pt}
+  \gray{$\Rightarrow$ Le syst\`eme s'adapte \`a de nouvelles machines sans modifier le code.}
+\end{frame}
+
+% =============================================================================
+\section{Conclusion}
+% =============================================================================
+
+\begin{frame}{Bilan \& Perspectives}
+  \begin{columns}
+    \column{0.5\textwidth}
+      \begin{block}{\green{Accompli}}
+        \begin{itemize}
+          \item[$\checkmark$] 5 mod\`eles ML compar\'es
+          \item[$\checkmark$] Dashboard 9 pages fonctionnel
+          \item[$\checkmark$] Donn\'ees simulées r\'ealistes
+          \item[$\checkmark$] Import \& ré-entra\^inement
+          \item[$\checkmark$] Alertes automatiques
+          \item[$\checkmark$] Assistant IA int\'egr\'e
+        \end{itemize}
+      \end{block}
+    \column{0.5\textwidth}
+      \begin{block}{\orange{Perspectives}}
+        \begin{itemize}
+          \item LSTM / Transformer sur donn\'ees r\'eelles
+          \item Connexion capteurs IoT live
+          \item API REST pour int\'egration SCADA
+          \item Application mobile compagnon
+          \item Explicabilit\'e SHAP des mod\`eles
+        \end{itemize}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+%  DEMO SLIDE
+% =============================================================================
+\section*{}
+\begin{frame}[plain]
+  \begin{center}
+    \vspace{0.4cm}
+    {\color{axiomOrange}\rule{\textwidth}{1.5pt}}\\[16pt]
+    {\Huge\bfseries\color{axiomOrange} DEMO}\\[12pt]
+    {\large\color{white} D\'emonstration live de la plateforme \orange{AXIOM}}\\[8pt]
+    {\color{axiomGray}\small
+      Dashboard $\cdot$ Signal Lab $\cdot$ Training Lab $\cdot$
+      Prognosis Engine $\cdot$ AI Oracle}\\[20pt]
+    {\color{axiomOrange}\rule{\textwidth}{1.5pt}}\\[16pt]
+    \begin{tikzpicture}
+      \node[draw=axiomOrange, fill=axiomOrange!10, rounded corners=6pt,
+            minimum width=5cm, minimum height=1.2cm, font=\large\bfseries,
+            text=axiomOrange]{%
+        \texttt{http://localhost:8501}};
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\end{document}
